@@ -33,9 +33,15 @@ studio/<slug>/
 Don't assume which models are installed. Probe, then record the results in
 `capabilities.json`:
 
-- **ComfyUI** (Beast, default `http://127.0.0.1:8188`): `GET /system_stats` for
-  the GPU and VRAM, and `GET /object_info/CheckpointLoaderSimple` (plus the
-  UNet/VAE/CLIP loader nodes for newer models) for the installed models.
+- **ComfyUI** (Beast): the port depends on how it was installed. The ComfyUI
+  Desktop app defaults to `http://127.0.0.1:8000`; a manual or portable install
+  defaults to `http://127.0.0.1:8188`. Try `GET /system_stats` on 8000, then
+  8188, and record which one answered as `comfyui_url`. That same call reports
+  the GPU and VRAM. Then `GET /object_info/CheckpointLoaderSimple` (plus the
+  UNet/VAE/CLIP loader nodes for newer models) for the installed models. If
+  neither port answers, ComfyUI isn't running: say so, and don't restart or
+  reinstall it yourself. The Desktop app's server log is
+  `%APPDATA%\ComfyUI\logs\comfyui.log`; point Joe there instead.
 - **Voice:** Kokoro through MOSES (`moses.voice.tts.KokoroTTS`, kokoro-onnx) is
   the local default. ElevenLabs is available only if its key is configured;
   record the key's *name*, never its value.
@@ -96,7 +102,7 @@ python <skill>/scripts/studio_check.py studio/<slug>
 | Shot kind | First choice | Fallback |
 |---|---|---|
 | `capture` | Playwright recording of the real app with synthetic data (`recordVideo`, a fixed viewport, a scripted path). Never show real tokens: use a throwaway instance or blur the connection panel | Screen recording by Joe |
-| `generated_image` | ComfyUI on Beast using a workflow saved in **API format**: `POST /prompt` `{"prompt": <graph>, "client_id": <uuid>}`, poll `GET /history/<prompt_id>`, fetch `GET /view?filename=…&subfolder=…&type=output` | Cloud image API within the cap |
+| `generated_image` | ComfyUI at the `comfyui_url` recorded in stage 0, using a workflow saved in **API format**: `POST /prompt` `{"prompt": <graph>, "client_id": <uuid>}`, poll `GET /history/<prompt_id>`, fetch `GET /view?filename=…&subfolder=…&type=output` | Cloud image API within the cap |
 | `generated_video` | ComfyUI video workflow on Beast if one is installed (check stage 0) | A cloud video API within the cap, or a pan-and-zoom over a still |
 | `diagram` | Mermaid or hand-written SVG rendered in Chromium | — |
 | narration | Kokoro locally, one file per shot, so timing edits stay local | ElevenLabs for a hero cut, if configured |
